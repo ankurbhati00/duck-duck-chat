@@ -1,26 +1,367 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-instrument);
+  --font-mono: var(--font-jetbrains);
+  --font-heading: var(--font-jetbrains);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Reference-site tokens: the "pop" action style and pastel file tiles */
+  --color-pop: var(--pop);
+  --color-pop-hover: var(--pop-hover);
+  --color-pop-foreground: var(--pop-foreground);
+  --color-pop-border: var(--pop-border);
+  --color-tile-green: var(--tile-green);
+  --color-tile-green-line: var(--tile-green-line);
+  --color-tile-pdf: var(--tile-pdf);
+  --color-tile-word: var(--tile-word);
+  --color-tile-text: var(--tile-text);
+  --color-tile-stroke: var(--tile-stroke);
+  --color-line-strong: var(--line-strong);
+  --shadow-pop: inset 0 1px 0 var(--pop-highlight), 1.5px 2.5px 0 var(--drop);
+  --shadow-pop-sm: 1px 1.5px 0 var(--drop);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Light: warm paper and ink */
+:root {
+  --background: #f9f2e8;
+  --foreground: #1d1b18;
+  --card: #fbf7f1;
+  --card-foreground: #1d1b18;
+  --popover: #fbf7f1;
+  --popover-foreground: #1d1b18;
+  --primary: #1d1b18;
+  --primary-foreground: #f9f2e8;
+  --secondary: #f1e8db;
+  --secondary-foreground: #34302b;
+  --muted: #f1e8db;
+  --muted-foreground: #6f6961;
+  --accent: #ede3d5;
+  --accent-foreground: #1d1b18;
+  --destructive: #c0392b;
+  --border: #ddd3c5;
+  --input: #c6bbac;
+  --ring: #7fc278;
+  --chart-1: #7fc278;
+  --chart-2: #d0683a;
+  --chart-3: #a9c5e8;
+  --chart-4: #cbbae6;
+  --chart-5: #fcd4ad;
+  --radius: 0.75rem;
+  --sidebar: #f4ebe0;
+  --sidebar-foreground: #34302b;
+  --sidebar-primary: #1d1b18;
+  --sidebar-primary-foreground: #f9f2e8;
+  --sidebar-accent: #ebe1d3;
+  --sidebar-accent-foreground: #1d1b18;
+  --sidebar-border: #ddd3c5;
+  --sidebar-ring: #7fc278;
+
+  --pop: #cfe3b2;
+  --pop-hover: #c3dba2;
+  --pop-foreground: #1d1b18;
+  --pop-border: #1d1b18;
+  --pop-highlight: #ffffff8c;
+  --drop: #1d1b18;
+  --tile-green: #e8efd9;
+  --tile-green-line: #c9d6b3;
+  --tile-pdf: #fcd4ad;
+  --tile-word: #a9c5e8;
+  --tile-text: #cbbae6;
+  --tile-stroke: #1d1b18;
+  --line-strong: #c6bbac;
+  --caret: #7fc278;
+  --sheet-shadow: inset 0 1px 0 #ffffffa6, 0 1px 0 #503c230f,
+    0 10px 22px -16px #503c2359;
+}
+
+/* Dark: blue-black with a green signal */
+.dark {
+  --background: #111318;
+  --foreground: #f2f3f5;
+  --card: #16181e;
+  --card-foreground: #f2f3f5;
+  --popover: #16181e;
+  --popover-foreground: #f2f3f5;
+  --primary: #f2f3f5;
+  --primary-foreground: #0b0c11;
+  --secondary: #191b21;
+  --secondary-foreground: #d3d6dc;
+  --muted: #1c1f26;
+  --muted-foreground: #9699a3;
+  --accent: #1f222a;
+  --accent-foreground: #f2f3f5;
+  --destructive: #f0685f;
+  --border: #23262d;
+  --input: #343740;
+  --ring: #62d26f;
+  --chart-1: #62d26f;
+  --chart-2: #e8834d;
+  --chart-3: #2f86ce;
+  --chart-4: #7c63d0;
+  --chart-5: #f0b455;
+  --sidebar: #0b0c11;
+  --sidebar-foreground: #d3d6dc;
+  --sidebar-primary: #f2f3f5;
+  --sidebar-primary-foreground: #0b0c11;
+  --sidebar-accent: #16181e;
+  --sidebar-accent-foreground: #f2f3f5;
+  --sidebar-border: #23262d;
+  --sidebar-ring: #62d26f;
+
+  --pop: #1a3320;
+  --pop-hover: #20402a;
+  --pop-foreground: #a8e6ae;
+  --pop-border: #62d26f;
+  --pop-highlight: #ffffff06;
+  --drop: #0000008c;
+  --tile-green: #13231a;
+  --tile-green-line: #2c5334;
+  --tile-pdf: #382a1c;
+  --tile-word: #17263a;
+  --tile-text: #2a2543;
+  --tile-stroke: #6a6e7b;
+  --line-strong: #343740;
+  --caret: #62d26f;
+  --sheet-shadow: inset 0 1px 0 #ffffff07, 0 1px 0 #0000001c,
+    0 10px 22px -16px #000000a1;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-mono;
+    font-variant-ligatures: none;
+  }
+  body {
+    @apply bg-sidebar text-foreground;
+  }
+  ::selection {
+    background: var(--pop);
+    color: var(--pop-foreground);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* The main panel sits on the paper like the reference's "sheet". */
+@media (min-width: 768px) {
+  .peer[data-variant="inset"] ~ [data-slot="sidebar-inset"] {
+    border: 1px solid var(--border);
+    box-shadow: var(--sheet-shadow);
+  }
+}
+
+/* Answer text: a readable sans for long prose, mono for structure. */
+.prose-chat {
+  font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.prose-chat > * + * {
+  margin-top: 0.8em;
+}
+.prose-chat :is(h1, h2, h3, h4) {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin-top: 1.4em;
+}
+.prose-chat h1 {
+  font-size: 1.25rem;
+}
+.prose-chat h2 {
+  font-size: 1.1rem;
+}
+.prose-chat :is(h3, h4) {
+  font-size: 1rem;
+}
+.prose-chat :is(ul, ol) {
+  padding-left: 1.35em;
+}
+.prose-chat ul {
+  list-style: disc;
+}
+.prose-chat ol {
+  list-style: decimal;
+}
+.prose-chat li + li {
+  margin-top: 0.3em;
+}
+.prose-chat li::marker {
+  color: var(--muted-foreground);
+}
+.prose-chat strong {
+  font-weight: 600;
+}
+.prose-chat a {
+  text-decoration: underline;
+  text-decoration-color: var(--ring);
+  text-underline-offset: 3px;
+}
+.prose-chat :not(pre) > code {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+}
+.prose-chat pre {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+.prose-chat blockquote {
+  border-left: 2px solid var(--line-strong);
+  padding-left: 0.9em;
+  color: var(--muted-foreground);
+}
+.prose-chat table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.prose-chat :is(th, td) {
+  border: 1px solid var(--border);
+  padding: 0.4em 0.65em;
+  text-align: left;
+}
+.prose-chat th {
+  background: var(--muted);
+  font-weight: 600;
+}
+.prose-chat hr {
+  border-color: var(--border);
+}
+
+/* Block caret while an answer streams in. */
+.is-streaming > :last-child:not(ul, ol)::after,
+.is-streaming > :is(ul, ol):last-child > li:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  background: var(--caret);
+  animation: caret-blink 1s steps(2, start) infinite;
+}
+@keyframes caret-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* The one orchestrated moment: the empty-state sheets fan out on load. */
+.fan-left,
+.fan-right {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+}
+.fan-left {
+  animation: fan-left 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.fan-right {
+  animation: fan-right 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 60ms both;
+}
+@keyframes fan-left {
+  from {
+    transform: rotate(0deg) translateX(18px);
+  }
+  to {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes fan-right {
+  from {
+    transform: rotate(0deg) translateX(-18px);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-streaming > :last-child::after,
+  .is-streaming > :is(ul, ol):last-child > li:last-child::after {
+    animation: none;
+  }
+  .fan-left,
+  .fan-right {
+    animation-duration: 1ms;
+  }
+}
+
+/* The landing page's cited sentence: highlighted once, left to right, as the page loads. */
+.cite-highlight {
+  background-image: linear-gradient(var(--pop), var(--pop));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: cite-sweep 900ms 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes cite-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cite-highlight {
+    animation: none;
+  }
 }
