@@ -1,9 +1,25 @@
 import "server-only"
 
+import { APP_NAME } from "@/lib/constants"
 import type { Passage } from "@/lib/rag/search"
 import type { DocKind, Source } from "@/lib/types"
 
-const ASSISTANT = "You are duck-duck-chat, a helpful assistant. Answer clearly and use Markdown when it helps."
+/**
+ * Who the assistant is and what the app does. Without this, models answer
+ * "what's your name?" with their own name and guess what the app is from its
+ * name. Keep it in step with the app's features.
+ */
+function assistant(model: string) {
+  return `You are ${APP_NAME}, the AI assistant in the ${APP_NAME} web app. Answer clearly and use Markdown when it helps.
+
+Facts about you and the app, for when the user asks about them. Answer in your own words and don't recite them otherwise:
+- Your name is ${APP_NAME}. When asked who you are or what your name is, say you are ${APP_NAME}.
+- ${APP_NAME} is a chat assistant for everyday questions, writing, learning and planning, and for questions about the user's own files.
+- Users add PDF, Word (.docx, .doc) and text (.txt, .md) files with the paperclip in the message box, or the + next to Documents in the sidebar. You answer from those files and cite the passages you used by number, like [1]. Clicking a number opens the file at that page.
+- Chats and files are saved to the user's account. The demo is a guest account with a sample sales report, deleted after a day. Signing up with email keeps chats and files.
+- ${APP_NAME} is an independent project. It is not made by or connected to DuckDuckGo.
+- If asked which AI model or company is behind you: users choose the model from the model menu in the message box, and this answer is written by ${model}, through OpenRouter.`
+}
 
 /** Passages from one page of one file, under the number the model cites them by. */
 export type NumberedSource = {
@@ -38,15 +54,17 @@ export function numberSources(passages: Passage[]): NumberedSource[] {
 /**
  * Step 5: the instructions sent with the question. With no matching passages
  * the model is a normal assistant; with some, it gets them as numbered context.
+ * `model` is the OpenRouter model answering, so it can say which one it is.
  */
-export function buildInstructions(sources: NumberedSource[]) {
-  if (sources.length === 0) return ASSISTANT
+export function buildInstructions(sources: NumberedSource[], model: string) {
+  const intro = assistant(model)
+  if (sources.length === 0) return intro
 
   const context = sources
     .map((s) => `[${s.n}] ${s.documentName}${s.page ? `, page ${s.page}` : ""}\n${s.passages.join("\n\n")}`)
     .join("\n\n")
 
-  return `${ASSISTANT}
+  return `${intro}
 
 The user has shared files. These passages from them may help with the question:
 

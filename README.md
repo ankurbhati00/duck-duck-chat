@@ -1,4 +1,4 @@
-# duck-duck-chat
+# DuckDuck Chat
 
 A chat assistant that answers questions about your own files. Upload a PDF, a Word document or a
 text file, ask about it in plain words, and every answer cites the file and page it came from.

@@ -16,7 +16,7 @@ export const REPORT_SUBTITLE = "Sales and Revenue Report FY 2024-25"
 export const REPORT_PERIOD = "Financial year April 2024 to March 2025. Amounts in Indian rupees (INR); 1 crore = 10 million."
 export const REPORT_FILE_NAME = "quickhaat-fy2024-25-sales-revenue-report.pdf"
 export const REPORT_URL = `/samples/${REPORT_FILE_NAME}`
-export const FICTION_NOTE = "QuickHaat is a fictional company. All figures are made up for the duck-duck-chat demo."
+export const FICTION_NOTE = "QuickHaat is a fictional company. All figures are made up for the DuckDuck Chat demo."
 
 // --- Base figures -------------------------------------------------------------
 

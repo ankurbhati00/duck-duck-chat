@@ -110,7 +110,7 @@ export async function POST(request: Request) {
   const messages: ModelMessage[] = [...chat.history, { role: "user", content: question }]
   const result = streamText({
     model: openRouter.chat(model),
-    instructions: buildInstructions(sources),
+    instructions: buildInstructions(sources, model),
     messages,
     temperature: TEMPERATURE,
     abortSignal: request.signal,

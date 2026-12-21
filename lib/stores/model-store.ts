@@ -3,7 +3,8 @@
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 
-import { DEFAULT_MODEL, fetchFreeModels, FREE_MODELS, PAID_MODELS, pickDefaultModel } from "@/lib/openrouter"
+import { fetchModels } from "@/lib/api"
+import { DEFAULT_MODEL, FREE_MODELS, PAID_MODELS, pickDefaultModel } from "@/lib/openrouter"
 import type { ModelOption } from "@/lib/types"
 
 type ModelStore = {
@@ -26,7 +27,7 @@ export const useModelStore = create<ModelStore>()(
       models: FREE_MODELS,
       setModel: (model) => set({ model }),
       loadModels: async ({ includePaid }) => {
-        const free = await fetchFreeModels().catch(() => [])
+        const free = await fetchModels().catch(() => [])
         const list = [...(includePaid ? PAID_MODELS : []), ...(free.length ? free : FREE_MODELS)]
         // A model that's no longer offered (no longer free, or paid for a non-admin) is swapped for a good default.
         const { model } = get()

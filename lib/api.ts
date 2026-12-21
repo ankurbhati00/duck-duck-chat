@@ -9,8 +9,9 @@
  *   deleteSavedChat  → DELETE /api/chats/:id
  *   streamAnswer     → POST /api/chat
  *   fetchUsage       → GET /api/usage
+ *   fetchModels      → GET /api/models
  */
-import type { AnswerEvent, Chat, LibraryDoc, SavedDocument, StreamEvent, UsageSummary } from "@/lib/types"
+import type { AnswerEvent, Chat, LibraryDoc, ModelOption, SavedDocument, StreamEvent, UsageSummary } from "@/lib/types"
 
 /** Reads `{ error }` from a failed response, falling back to the status code. */
 async function errorFrom(response: Response, fallback: string) {
@@ -114,5 +115,12 @@ export async function* streamAnswer(request: AnswerRequest, signal: AbortSignal)
 export async function fetchUsage(): Promise<UsageSummary> {
   const response = await fetch("/api/usage", { cache: "no-store" })
   if (!response.ok) throw await errorFrom(response, "Couldn't load usage")
+  return response.json()
+}
+
+/** OpenRouter's current free models, trimmed to what the picker shows. */
+export async function fetchModels(): Promise<ModelOption[]> {
+  const response = await fetch("/api/models")
+  if (!response.ok) throw await errorFrom(response, "Couldn't load the model list")
   return response.json()
 }

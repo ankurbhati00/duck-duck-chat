@@ -10,7 +10,7 @@ export const TILE_BG: Record<DocKind, string> = {
 
 /**
  * The app's name as a logo, in the same ink-and-pastel style as the start
- * screen's drawing: two tilted paper tags, "duck" and "duck", then "chat"
+ * screen's drawing: two tilted paper tags, "Duck" and "Duck", then "Chat"
  * in the green speech bubble. Screen readers hear the plain name.
  */
 export function Wordmark({ className }: { className?: string }) {
@@ -25,16 +25,16 @@ export function Wordmark({ className }: { className?: string }) {
       )}
     >
       <span aria-hidden className={cn(tag, "-rotate-3 bg-tile-pdf")}>
-        duck
+        Duck
       </span>
       <span aria-hidden className={cn(tag, "rotate-2 bg-tile-word")}>
-        duck
+        Duck
       </span>
       <span
         aria-hidden
         className="relative ml-0.5 rounded-lg border-[1.5px] border-pop-border bg-pop px-2 text-pop-foreground shadow-pop-sm"
       >
-        chat
+        Chat
         {/* The bubble's tail, drawn over the bottom border so the two join up. */}
         <svg viewBox="0 0 10 8" className="absolute top-full left-2 -mt-[1.5px] h-2 w-2.5 overflow-visible">
           <path d="M1 0V7L8 0Z" fill="var(--pop)" />
