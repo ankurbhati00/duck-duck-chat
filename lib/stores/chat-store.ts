@@ -22,6 +22,8 @@ type ChatState = {
   attachments: LibraryDoc[]
   chats: Chat[]
   activeChatId: string | null
+  /** True once loadSaved has run. Until then the address bar names the chat to reopen. */
+  loaded: boolean
   draft: string
   /** The reply being streamed, if any. */
   answering: { chatId: string; messageId: string } | null
@@ -52,8 +54,14 @@ type ChatActions = {
   setPreviewOpen: (open: boolean) => void
   /** Reloads `usage`. Called on start and after every question or upload. */
   refreshUsage: () => Promise<void>
-  /** Loads the person's stored files and saved chats. Called on start. */
+  /** Loads the person's stored files and saved chats, and reopens the chat in the address bar. Called on start. */
   loadSaved: () => Promise<void>
+  /**
+   * Forgets everything about the signed-in person. Called when ChatApp
+   * unmounts (signing out, or a guest leaving to sign up), since signing in
+   * again is a client-side navigation that keeps this store.
+   */
+  reset: () => void
 }
 
 export type ChatStore = ChatState & ChatActions
@@ -63,6 +71,9 @@ let controller: AbortController | null = null
 
 /** Files removed while still uploading: deleted from the server once their upload finishes. */
 const removedWhileReading = new Set<string>()
+
+/** Bumped by reset, so replies to an earlier account's requests are dropped. */
+let generation = 0
 
 /** Deletes a file on the server, so answers stop using it. Failures are only reported. */
 function forget(doc: LibraryDoc) {
@@ -92,9 +103,25 @@ function savedToLibrary(saved: SavedDocument): LibraryDoc {
 
 const NO_MESSAGES: ChatMessage[] = []
 
+/** The query parameter holding the open chat (/?chat=…), so a reload lands on it. */
+export const CHAT_PARAM = "chat"
+
 /** The file of a document just added in this browser; those always have one. */
 function file(doc: LibraryDoc) {
   return doc.file as File
+}
+
+const INITIAL_STATE: ChatState = {
+  docs: [],
+  attachments: [],
+  chats: [],
+  activeChatId: null,
+  loaded: false,
+  draft: "",
+  answering: null,
+  usage: null,
+  maxFileBytes: MAX_FILE_BYTES,
+  preview: { doc: null, open: false },
 }
 
 export const useChatStore = create<ChatStore>()((set, get) => {
@@ -128,27 +155,25 @@ export const useChatStore = create<ChatStore>()((set, get) => {
   }
 
   return {
-    docs: [],
-    attachments: [],
-    chats: [],
-    activeChatId: null,
-    draft: "",
-    answering: null,
-    usage: null,
-    maxFileBytes: MAX_FILE_BYTES,
-    preview: { doc: null, open: false },
+    ...INITIAL_STATE,
 
     setDraft: (draft) => set({ draft }),
-    refreshUsage: () =>
-      fetchUsage().then(
-        (usage) => set({ usage }),
+    refreshUsage: () => {
+      const started = generation
+      return fetchUsage().then(
+        (usage) => {
+          if (started === generation) set({ usage })
+        },
         () => {} // Keep showing the last count.
-      ),
+      )
+    },
     loadSaved: async () => {
+      const started = generation
       const [savedDocs, savedChats] = await Promise.all([
         fetchDocuments().catch(() => null),
         fetchChats().catch(() => null),
       ])
+      if (started !== generation) return
       if (!savedDocs || !savedChats) {
         toast.error("Couldn't load your saved files and chats", { description: "Reload the page to try again." })
       }
@@ -164,8 +189,20 @@ export const useChatStore = create<ChatStore>()((set, get) => {
         const loaded = (savedChats ?? [])
           .filter((c) => !knownChats.has(c.id))
           .map((c) => ({ ...c, messages: c.messages.map(withLibraryFiles) }))
-        return { docs, chats: [...s.chats, ...loaded] }
+        const chats = [...s.chats, ...loaded]
+        // Reopen the chat in the address bar, unless one was started meanwhile.
+        // If loading failed, keep it so a reload can try again.
+        const wanted = s.activeChatId ?? new URLSearchParams(window.location.search).get(CHAT_PARAM)
+        const activeChatId = !savedChats || chats.some((c) => c.id === wanted) ? wanted : null
+        return { docs, chats, activeChatId, loaded: true }
       })
+    },
+    reset: () => {
+      generation += 1
+      controller?.abort()
+      const { docs, attachments } = get()
+      for (const doc of [...docs, ...attachments]) releaseFileUrls(doc)
+      set(INITIAL_STATE)
     },
     setPreviewOpen: (open) => set((s) => ({ preview: { ...s.preview, open } })),
     openFile: (doc) => set({ preview: { doc, open: true } }),

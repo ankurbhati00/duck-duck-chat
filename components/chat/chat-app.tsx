@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type DragEvent } from "react"
 import { PaperclipIcon } from "lucide-react"
+import { useSearchParams } from "next/navigation"
 
 import { AccountProvider } from "@/components/account-provider"
 import { AppSidebar } from "@/components/chat/app-sidebar"
@@ -13,7 +14,7 @@ import { FilePreviewDialog } from "@/components/chat/file-preview-dialog"
 import { MessageList } from "@/components/chat/message-list"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { formatBytes } from "@/lib/files"
-import { selectMessages, useChatStore } from "@/lib/stores/chat-store"
+import { CHAT_PARAM, selectMessages, useChatStore } from "@/lib/stores/chat-store"
 import { useModelStore } from "@/lib/stores/model-store"
 import type { Account } from "@/lib/types"
 
@@ -24,8 +25,12 @@ function hasFiles(event: DragEvent) {
 /** The page layout for a signed-in person. State lives in the zustand stores under lib/stores. */
 export function ChatApp({ account }: { account: Account }) {
   const messages = useChatStore(selectMessages)
+  const activeChatId = useChatStore((s) => s.activeChatId)
+  const loaded = useChatStore((s) => s.loaded)
   const addFiles = useChatStore((s) => s.addFiles)
   const [dragging, setDragging] = useState(false)
+  // Read on the server too, so a reload shows a blank page, not the empty state, while its chat loads.
+  const chatInUrl = useSearchParams().get(CHAT_PARAM)
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const stickToBottom = useRef(true)
@@ -47,9 +52,23 @@ export function ChatApp({ account }: { account: Account }) {
     void chat.refreshUsage()
   }, [includePaid])
 
+  // Signing out and in again doesn't reload the page, so forget this person's
+  // chats and files when they leave it: the next account starts fresh.
+  useEffect(() => () => useChatStore.getState().reset(), [])
+
   useEffect(() => {
     useChatStore.setState({ maxFileBytes: account.maxFileBytes })
   }, [account.maxFileBytes])
+
+  // Keep the open chat in the address bar, so a reload lands on it. Only once
+  // saved chats have loaded: before that, the address names the chat to reopen.
+  useEffect(() => {
+    if (!loaded) return
+    const url = new URL(window.location.href)
+    if (activeChatId) url.searchParams.set(CHAT_PARAM, activeChatId)
+    else url.searchParams.delete(CHAT_PARAM)
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url)
+  }, [activeChatId, loaded])
 
   // Follow the answer as it streams, unless the reader has scrolled up.
   // A new message always scrolls into view.
@@ -101,7 +120,7 @@ export function ChatApp({ account }: { account: Account }) {
             }}
             className="flex min-h-0 flex-1 flex-col overflow-y-auto"
           >
-            {messages.length === 0 ? <EmptyState /> : <MessageList />}
+            {messages.length > 0 ? <MessageList /> : chatInUrl && !loaded ? null : <EmptyState />}
           </div>
 
           <div className="mx-auto w-full max-w-2xl px-3 pb-3 sm:px-6 sm:pb-4">
