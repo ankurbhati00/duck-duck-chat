@@ -72,8 +72,9 @@ async function emailCode(purpose: "signup" | "reset", email: string): Promise<Co
 async function signupBlocked(email: string) {
   // The admin's account is made by `pnpm db:seed`; signing up can't claim it.
   if (isAdminEmail(email)) return messageFor("email_taken")
-  const [existing] = await db.select({ passwordHash: users.passwordHash }).from(users).where(eq(users.email, email))
-  if (existing) return messageFor(existing.passwordHash ? "email_taken" : "use_google")
+  // Made with a password or with Google: either way, they should sign in instead.
+  const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, email))
+  if (existing) return messageFor("email_taken")
   return null
 }
 
@@ -128,9 +129,8 @@ export async function finishSignup(_previous: CodeFormState, form: FormData): Pr
 async function resetBlocked(email: string) {
   // The admin's password comes from ADMIN_PASSWORD, set with `pnpm db:seed`.
   if (isAdminEmail(email)) return "This account's password can't be reset here."
-  const [existing] = await db.select({ passwordHash: users.passwordHash }).from(users).where(eq(users.email, email))
+  const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, email))
   if (!existing) return "No account uses this email. Check it, or create an account."
-  if (!existing.passwordHash) return messageFor("use_google")
   return null
 }
 
@@ -147,7 +147,8 @@ export async function startPasswordReset(_previous: CodeFormState, form: FormDat
 
 /**
  * Forgot password, step 2: the emailed code and the new password, typed twice.
- * Saves the new password and signs in with it.
+ * Saves the new password and signs in with it. For an account made with Google
+ * this adds a password; signing in with Google keeps working too.
  */
 export async function finishPasswordReset(_previous: CodeFormState, form: FormData): Promise<CodeFormState> {
   const parsed = NewPassword.safeParse(Object.fromEntries(form))

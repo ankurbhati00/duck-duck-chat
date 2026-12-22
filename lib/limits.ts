@@ -72,6 +72,16 @@ const DEMO_SESSIONS_PER_IP = setting("DEMO_SESSIONS_PER_IP", 5)
 const SIGNUPS_PER_IP = setting("SIGNUPS_PER_IP", 3)
 
 /**
+ * `pnpm dev` skips the anti-abuse caps below (demos and sign-ups per network,
+ * emailed codes): running locally, every visitor shares one address ("local"),
+ * so a few test sign-ups would use them up. NODE_ENV is "development" only
+ * under `next dev`, so a deployed app always keeps them. The allowances and
+ * daily request pools still apply: they guard the real OpenRouter key, which
+ * development and production share.
+ */
+const abuseCapsOff = process.env.NODE_ENV === "development"
+
+/**
  * Sign-up codes are sent from the admin's own Gmail, which allows about 500
  * emails a day. These caps keep the app from being used to flood inboxes and
  * get that account blocked: per network, per inbox, and for everyone together.
@@ -233,6 +243,7 @@ export async function allowDemoSession(ip: string) {
   if (pool >= DAILY_POOL.guest) {
     throw new LimitError("The demo is busy today. Create a free account instead, it takes a few seconds.")
   }
+  if (abuseCapsOff) return
   if (!(await consume(keys.demoIp(ip), DEMO_SESSIONS_PER_IP))) {
     throw new LimitError("You've started the demo several times today. Create a free account to keep going.")
   }
@@ -240,6 +251,7 @@ export async function allowDemoSession(ip: string) {
 
 /** Whether this IP address may create another account today. */
 export async function allowSignup(ip: string) {
+  if (abuseCapsOff) return
   if (!(await consume(keys.signupIp(ip), SIGNUPS_PER_IP))) {
     throw new LimitError("Too many accounts were created from this network today. Try again tomorrow.")
   }
@@ -247,6 +259,7 @@ export async function allowSignup(ip: string) {
 
 /** Whether another sign-up code may be emailed: to this address, from this network, and today at all. */
 export async function allowCodeEmail(ip: string, email: string) {
+  if (abuseCapsOff) return
   if (!(await consume(keys.codeEmailsIp(ip), CODE_EMAILS_PER_IP))) {
     throw new LimitError("Too many codes were sent from this network today. Try again tomorrow.")
   }

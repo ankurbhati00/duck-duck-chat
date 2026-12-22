@@ -4,8 +4,8 @@
  * page as ?error=... after a failed Google sign-in.
  */
 const MESSAGES: Record<string, string> = {
-  wrong_password: "That email and password don't match. Check them and try again.",
-  use_google: "This email signs in with Google. Use \"Continue with Google\".",
+  wrong_password:
+    "That email and password don't match. Try again, use \"Continue with Google\" if you signed up with Google, or reset your password.",
   email_taken: "An account with this email already exists. Sign in instead.",
   demo_limit: "The demo isn't available right now. Create a free account instead, it takes a few seconds.",
   SignupLimit: "Too many accounts were created from this network today. Try again tomorrow.",

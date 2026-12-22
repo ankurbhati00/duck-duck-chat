@@ -76,11 +76,13 @@ export const {
         const { email, password } = parsed.data
 
         const [user] = await db.select().from(users).where(eq(users.email, email))
-        if (user && !user.passwordHash) throw new SignInFailed("use_google")
-        // Compare even when there's no such user, so both cases take the same time.
+        // Compare even when there's no such user or it has no password (made with
+        // Google), so every case takes the same time and gets the same message:
+        // nobody learns from this form which emails have accounts.
         const hash = user?.passwordHash ?? DUMMY_HASH
         const matches = await bcrypt.compare(password, hash)
-        if (!user || !matches) throw new SignInFailed("wrong_password")
+        // Checking passwordHash too: an account without a password must never match DUMMY_HASH.
+        if (!user?.passwordHash || !matches) throw new SignInFailed("wrong_password")
 
         return { id: user.id, name: user.name, email: user.email, image: user.image }
       },

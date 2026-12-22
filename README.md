@@ -96,7 +96,10 @@ Visitors who aren't signed in see the landing page. There are three ways in:
   `lib/demo/sales-report.ts`.
 - **Email and password**: the sign-up page. A 6-digit code is emailed to the address first, and the
   account is created only once it's entered. 50 questions and 10 uploads a day. "Forgot password?"
-  on the sign-in page emails a code too, then asks for the new password twice.
+  on the sign-in page emails a code too, then asks for the new password twice. It also lets an
+  account made with Google add a password. Signing up with an email that already has an account
+  says to sign in instead, and a failed sign-in says the same thing whether the email is unknown,
+  the password is wrong or the account has no password, so the form doesn't reveal who has an account.
 - **Continue with Google**: shown once `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` are set.
   In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create an
   OAuth client ID (type "Web application") with the authorized redirect URI
@@ -131,7 +134,8 @@ and in total each day (`CODE_EMAILS_PER_IP`, `CODE_EMAILS_PER_ADDRESS`, `CODE_EM
 `lib/limits.ts` keeps the OpenRouter bill and the free daily requests under control: per-account
 allowances, a daily share of requests for all guests and for all users, and per-network caps on new
 demos (5 a day), sign-ups (3 a day) and emailed codes (5 a day, 100 a day in total). Every number can be changed with the environment variables
-listed in `.env.example`. The admin has no limits.
+listed in `.env.example`. The admin has no limits. Under `pnpm dev` the per-network and emailed-code
+caps are off, since every local visitor shares one address; the allowances and daily pools stay on.
 
 ## Project layout
 
