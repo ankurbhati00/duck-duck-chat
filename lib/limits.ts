@@ -71,6 +71,15 @@ const OPENROUTER_DAILY_LIMIT = setting("FREE_REQUESTS_PER_DAY", 50)
 const DEMO_SESSIONS_PER_IP = setting("DEMO_SESSIONS_PER_IP", 5)
 const SIGNUPS_PER_IP = setting("SIGNUPS_PER_IP", 3)
 
+/**
+ * Sign-up codes are sent from the admin's own Gmail, which allows about 500
+ * emails a day. These caps keep the app from being used to flood inboxes and
+ * get that account blocked: per network, per inbox, and for everyone together.
+ */
+const CODE_EMAILS_PER_IP = setting("CODE_EMAILS_PER_IP", 5)
+const CODE_EMAILS_PER_ADDRESS = setting("CODE_EMAILS_PER_ADDRESS", 5)
+const CODE_EMAILS_PER_DAY = setting("CODE_EMAILS_PER_DAY", 100)
+
 /** Hours a demo guest and their files are kept. */
 export const GUEST_LIFETIME_HOURS = setting("GUEST_LIFETIME_HOURS", 24)
 
@@ -94,6 +103,9 @@ const keys = {
   openRouter: () => `requests:all:${today()}`,
   demoIp: (ip: string) => `demo-sessions:${ip}:${today()}`,
   signupIp: (ip: string) => `signups:${ip}:${today()}`,
+  codeEmailsIp: (ip: string) => `code-emails:ip:${ip}:${today()}`,
+  codeEmailsAddress: (email: string) => `code-emails:to:${email}:${today()}`,
+  codeEmails: () => `code-emails:all:${today()}`,
 }
 
 // --- Counters ---------------------------------------------------------------
@@ -230,6 +242,19 @@ export async function allowDemoSession(ip: string) {
 export async function allowSignup(ip: string) {
   if (!(await consume(keys.signupIp(ip), SIGNUPS_PER_IP))) {
     throw new LimitError("Too many accounts were created from this network today. Try again tomorrow.")
+  }
+}
+
+/** Whether another sign-up code may be emailed: to this address, from this network, and today at all. */
+export async function allowCodeEmail(ip: string, email: string) {
+  if (!(await consume(keys.codeEmailsIp(ip), CODE_EMAILS_PER_IP))) {
+    throw new LimitError("Too many codes were sent from this network today. Try again tomorrow.")
+  }
+  if (!(await consume(keys.codeEmailsAddress(email), CODE_EMAILS_PER_ADDRESS))) {
+    throw new LimitError("Too many codes were sent to this email today. Try again tomorrow.")
+  }
+  if (!(await consume(keys.codeEmails(), CODE_EMAILS_PER_DAY))) {
+    throw new LimitError("Email sign-up is busy today. Try again tomorrow, or continue with Google.")
   }
 }
 

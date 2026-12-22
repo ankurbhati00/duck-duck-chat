@@ -80,6 +80,8 @@ When a question is asked (`app/api/chat/route.ts`):
      credit limit there, so the app can never spend more than that.
    - `AUTH_SECRET`: any long random string, e.g. from `openssl rand -base64 33`.
    - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: the one admin account (no limits, paid models).
+   - `GMAIL_USER` and `GMAIL_APP_PASSWORD`: the Gmail account that emails sign-up and
+     password-reset codes (see [Email codes](#email-codes)).
 3. Create the database: `pnpm db:push`, then the admin account: `pnpm db:seed`
 4. Start the app: `pnpm dev`, then open [http://localhost:3000](http://localhost:3000).
 
@@ -92,7 +94,9 @@ Visitors who aren't signed in see the landing page. There are three ways in:
   fictional quick-commerce company: orders, GMV, revenue, categories, cities and margins over six
   pages. The PDF is in `public/samples/`, drawn by `pnpm samples:build` from
   `lib/demo/sales-report.ts`.
-- **Email and password**: the sign-up page. 50 questions and 10 uploads a day.
+- **Email and password**: the sign-up page. A 6-digit code is emailed to the address first, and the
+  account is created only once it's entered. 50 questions and 10 uploads a day. "Forgot password?"
+  on the sign-in page emails a code too, then asks for the new password twice.
 - **Continue with Google**: shown once `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` are set.
   In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create an
   OAuth client ID (type "Web application") with the authorized redirect URI
@@ -101,11 +105,32 @@ Visitors who aren't signed in see the landing page. There are three ways in:
 
 Every account's documents are private: search only looks at the signed-in person's files.
 
+**Deleting an account**: "Delete account" in the account menu asks for the account's email, then
+for one more confirmation. It deletes the account with every chat, message, file, passage and usage
+counter in one transaction (`lib/auth/delete-account.ts`). Demo guests are deleted on their own after
+24 hours, and the admin account is managed with `pnpm db:seed`, so neither shows the option.
+
+### Email codes
+
+Codes are sent from a Gmail account with Nodemailer (`lib/email.ts`): free, about 500 emails a day,
+no domain needed. The email itself (`lib/email-template.ts`) is drawn in the app's ink-and-pastel
+style with plain HTML tables and inline styles, no images, and always in the light theme.
+
+1. On the Gmail account, turn on 2-Step Verification (Google Account → Security).
+2. Create an App Password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+3. Set `GMAIL_USER` to the address and `GMAIL_APP_PASSWORD` to the App Password, in `.env.local`
+   and in the host's environment. Neither is ever in the code or sent to the browser.
+
+The emails have fixed wording with nothing a visitor typed in them, so the forms can't be used to
+send other messages from that address. A code works for 10 minutes and 5 tries, only its bcrypt
+hash is stored, and a new one can be asked for once a minute. Codes are capped per network, per inbox
+and in total each day (`CODE_EMAILS_PER_IP`, `CODE_EMAILS_PER_ADDRESS`, `CODE_EMAILS_PER_DAY`).
+
 ## Limits
 
 `lib/limits.ts` keeps the OpenRouter bill and the free daily requests under control: per-account
 allowances, a daily share of requests for all guests and for all users, and per-network caps on new
-demos (5 a day) and sign-ups (3 a day). Every number can be changed with the environment variables
+demos (5 a day), sign-ups (3 a day) and emailed codes (5 a day, 100 a day in total). Every number can be changed with the environment variables
 listed in `.env.example`. The admin has no limits.
 
 ## Project layout
@@ -116,7 +141,8 @@ components/          the interface: chat/, landing/, auth/, and shadcn/ui parts 
 lib/rag/             read, split, embed, search and prompt
 lib/db/              the database schema and connection
 lib/chats.ts         saving and loading chats
-lib/auth/            the signed-in user, sign-in actions and the admin check
+lib/auth/            the signed-in user, sign-in actions, email codes, account deletion and the admin check
+lib/email.ts         sending the code emails; lib/email-template.ts draws them
 lib/demo/            the demo guest and its sample report
 lib/limits.ts        allowances and daily budgets
 scripts/             the admin seed and the sample PDF generator

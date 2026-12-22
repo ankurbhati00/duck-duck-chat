@@ -4,8 +4,8 @@ import Link from "next/link"
 
 import { googleEnabled } from "@/auth"
 import { AuthShell, OrDivider } from "@/components/auth/auth-shell"
-import { EmailForm } from "@/components/auth/email-form"
 import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in"
+import { LoginForm } from "@/components/auth/login-form"
 import { GoogleButton } from "@/components/auth/sign-in-options"
 import { UrlError } from "@/components/auth/url-error"
 import { APP_NAME } from "@/lib/constants"
@@ -38,7 +38,7 @@ export default function LoginPage() {
           <OrDivider />
         </>
       )}
-      <EmailForm mode="login" />
+      <LoginForm />
     </AuthShell>
   )
 }

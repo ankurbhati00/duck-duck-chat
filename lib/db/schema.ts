@@ -51,6 +51,27 @@ export const accounts = sqliteTable(
   (table) => [primaryKey({ columns: [table.provider, table.providerAccountId] })]
 )
 
+/**
+ * 6-digit codes emailed to prove someone owns an inbox: when signing up with
+ * email and password, and when resetting a forgotten password. One row per
+ * email and purpose, so a sign-up code can't be used to reset a password.
+ * See lib/auth/email-codes.ts.
+ */
+export const emailCodes = sqliteTable(
+  "email_codes",
+  {
+    email: text("email").notNull(),
+    purpose: text("purpose", { enum: ["signup", "reset"] }).notNull(),
+    /** bcrypt hash of the code, so the database never holds a working code. */
+    codeHash: text("code_hash").notNull(),
+    /** Codes entered so far, right or wrong. */
+    attempts: integer("attempts").notNull().default(0),
+    sentAt: integer("sent_at", { mode: "timestamp_ms" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.email, table.purpose] })]
+)
+
 /** One row per uploaded file. Every file belongs to one user and only they can search it. */
 export const documents = sqliteTable(
   "documents",

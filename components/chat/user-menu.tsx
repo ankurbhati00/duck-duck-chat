@@ -1,10 +1,11 @@
 "use client"
 
-import { useTransition } from "react"
+import { useRef, useState, useTransition } from "react"
 import Link from "next/link"
-import { ChevronsUpDownIcon, LogOutIcon, UserPlusIcon } from "lucide-react"
+import { ChevronsUpDownIcon, LogOutIcon, Trash2Icon, UserPlusIcon } from "lucide-react"
 
 import { useAccount } from "@/components/account-provider"
+import { DeleteAccountDialog } from "@/components/chat/delete-account-dialog"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,10 +39,12 @@ function Avatar({ account }: { account: Account }) {
   )
 }
 
-/** The sidebar's footer: who's signed in, and signing out. */
+/** The sidebar's footer: who's signed in, signing out, and deleting the account. */
 export function UserMenu() {
   const account = useAccount()
   const [signingOut, startSignOut] = useTransition()
+  const [deleting, setDeleting] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
   const name = account.name ?? (account.tier === "guest" ? "Guest" : account.email)
 
   return (
@@ -49,7 +52,7 @@ export function UserMenu() {
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton size="lg" className="h-auto gap-2.5 py-1.5" aria-label="Account menu">
+            <SidebarMenuButton ref={menuButton} size="lg" className="h-auto gap-2.5 py-1.5" aria-label="Account menu">
               <Avatar account={account} />
               <span className="flex min-w-0 flex-1 flex-col text-left">
                 <span className="truncate text-[13px] leading-5 font-medium">{name}</span>
@@ -84,8 +87,29 @@ export function UserMenu() {
               {signingOut ? <Spinner /> : <LogOutIcon />}
               {account.tier === "guest" ? "Leave the demo" : "Sign out"}
             </DropdownMenuItem>
+            {/* Guests are deleted on their own after a day; the admin account is managed with `pnpm db:seed`. */}
+            {account.tier === "user" && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+                  <Trash2Icon />
+                  Delete account
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
+        {account.tier === "user" && (
+          <DeleteAccountDialog
+            open={deleting}
+            onOpenChange={setDeleting}
+            // The dialog has no trigger of its own: send focus back to the account menu.
+            onCloseAutoFocus={(event) => {
+              event.preventDefault()
+              menuButton.current?.focus()
+            }}
+          />
+        )}
       </SidebarMenuItem>
     </SidebarMenu>
   )
