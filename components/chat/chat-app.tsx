@@ -71,12 +71,14 @@ export function ChatApp({ account }: { account: Account }) {
   }, [activeChatId, loaded])
 
   // Follow the answer as it streams, unless the reader has scrolled up.
-  // A new message always scrolls into view.
+  // A new message always scrolls into view. An empty chat starts at the top.
   useEffect(() => {
     const el = scrollRef.current
     if (messages.length > messageCount.current) stickToBottom.current = true
     messageCount.current = messages.length
-    if (el && stickToBottom.current) el.scrollTop = el.scrollHeight
+    if (!el) return
+    if (messages.length === 0) el.scrollTop = 0
+    else if (stickToBottom.current) el.scrollTop = el.scrollHeight
   }, [messages])
 
   const dropHandlers = {

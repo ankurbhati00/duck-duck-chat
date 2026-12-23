@@ -15,12 +15,15 @@ const GENERAL_SUGGESTIONS = [
   "Help me prepare for a job interview",
 ]
 
-/** For demo guests, about the sample report they start with: QuickHaat's FY 2024-25 sales and revenue. */
+/**
+ * For demo guests, about the sample report they start with (lib/demo/sales-report.ts).
+ * In plain words, and each answered on a different page, so the citations vary.
+ */
 const DEMO_SUGGESTIONS = [
-  "What were QuickHaat's GMV and net revenue in FY 2024-25?",
-  "Which category grew the fastest, and what is its take rate?",
-  "Compare Q1 and Q4: orders, average order value and delivery time",
-  "Which city has the most dark stores, and which grew fastest?",
+  "Summarize QuickHaat's year in five bullet points",
+  "Which city placed the most orders?",
+  "Compare Q1 and Q4 in a table",
+  "Is QuickHaat making a profit yet?",
 ]
 
 /** Shown once files are attached to the message being written, so "this" means them. */
@@ -38,14 +41,15 @@ export function EmptyState() {
   const suggestions = hasAttachments ? FILE_SUGGESTIONS : isGuest ? DEMO_SUGGESTIONS : GENERAL_SUGGESTIONS
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-10">
-      <DocsIllustration className="-ml-1 mb-7" />
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-6">
+      {/* Smaller in short windows, so the suggestions stay in view. */}
+      <DocsIllustration className="-ml-1 mb-7 [@media(max-height:50rem)]:mb-5 [@media(max-height:50rem)]:w-28" />
       <h2 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-balance">
         Ask anything
       </h2>
       <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-muted-foreground">
         {isGuest
-          ? "Your demo comes with the FY 2024-25 sales and revenue report of QuickHaat, a fictional quick-commerce company. Ask about GMV, orders, cities, categories or margins, or attach your own file."
+          ? "The demo includes a yearly sales report from QuickHaat, a fictional grocery delivery company."
           : "Write emails, explain tricky topics, plan your week, and more."}
       </p>
 

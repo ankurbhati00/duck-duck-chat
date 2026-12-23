@@ -10,7 +10,7 @@ const MESSAGES: Record<string, string> = {
   demo_limit: "The demo isn't available right now. Create a free account instead, it takes a few seconds.",
   SignupLimit: "Too many accounts were created from this network today. Try again tomorrow.",
   AccessDenied: "That sign-in wasn't allowed. Try again or use another way in.",
-  OAuthAccountNotLinked: "This email is already linked to another sign-in method.",
+  OAuthAccountNotLinked: "This browser was still signed in to another account. Sign out of it, then try Google again.",
   OAuthCallbackError: "Google sign-in was cancelled or failed. Try again.",
   OAuthSignInError: "Google sign-in was cancelled or failed. Try again.",
   CallbackRouteError: "Signing in failed. Try again.",

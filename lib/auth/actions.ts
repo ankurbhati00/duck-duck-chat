@@ -192,8 +192,14 @@ export async function signInWithEmail(_previous: FormState, form: FormData): Pro
   return {}
 }
 
-/** "Continue with Google": sends the browser to Google and back. */
+/**
+ * "Continue with Google": sends the browser to Google and back. Ends the demo
+ * first if one is open: NextAuth links a Google login to whoever is signed in,
+ * so it would join the temporary guest account, or fail if it already has an
+ * account of its own (OAuthAccountNotLinked).
+ */
 export async function signInWithGoogle() {
+  await signOut({ redirect: false })
   await signIn("google", { redirectTo: "/" })
 }
 
