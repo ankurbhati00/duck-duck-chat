@@ -4,6 +4,7 @@ import { useActionState, useState } from "react"
 
 import { CodeButtons, CodeInput, CodeSentNote, FormNotice } from "@/components/auth/code-step"
 import { fieldClass, FormError } from "@/components/auth/login-form"
+import { PasswordInput } from "@/components/auth/password-input"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -94,10 +95,9 @@ function NewPasswordStep({ email, onBack }: { email: string; onBack: () => void 
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password">New password</Label>
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           required
           minLength={8}
@@ -113,10 +113,9 @@ function NewPasswordStep({ email, onBack }: { email: string; onBack: () => void 
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="confirm">Confirm new password</Label>
-        <Input
+        <PasswordInput
           id="confirm"
           name="confirm"
-          type="password"
           autoComplete="new-password"
           required
           maxLength={72}

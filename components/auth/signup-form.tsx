@@ -12,6 +12,7 @@ import {
 
 import { CodeButtons, CodeInput, CodeSentNote, FormNotice } from "@/components/auth/code-step"
 import { fieldClass, FormError } from "@/components/auth/login-form"
+import { PasswordInput } from "@/components/auth/password-input"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -82,9 +83,8 @@ function DetailsStep({
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password">Password</Label>
-        <Input
+        <PasswordInput
           {...field("password")}
-          type="password"
           autoComplete="new-password"
           required
           minLength={8}
