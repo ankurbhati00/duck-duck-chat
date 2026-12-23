@@ -331,7 +331,10 @@ export const useChatStore = create<ChatStore>()((set, get) => {
       set((s) => ({
         chats: activeChat
           ? s.chats.map((c) => (c.id === chatId ? { ...c, messages: [...c.messages, userMessage, reply] } : c))
-          : [{ id: chatId, title: chatTitle(question), messages: [userMessage, reply] }, ...s.chats],
+          : [
+              { id: chatId, title: chatTitle(question), createdAt: Date.now(), messages: [userMessage, reply] },
+              ...s.chats,
+            ],
         activeChatId: chatId,
         docs: library,
         attachments: [],

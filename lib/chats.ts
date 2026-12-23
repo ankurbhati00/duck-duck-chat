@@ -122,7 +122,7 @@ export async function saveAnswer({
 /** Every chat the person has saved, newest first, with its messages in order. */
 export async function listChats(userId: string): Promise<Chat[]> {
   const chatRows = await db
-    .select({ id: chats.id, title: chats.title })
+    .select({ id: chats.id, title: chats.title, createdAt: chats.createdAt })
     .from(chats)
     .where(eq(chats.userId, userId))
     .orderBy(desc(chats.createdAt))
@@ -142,7 +142,9 @@ export async function listChats(userId: string): Promise<Chat[]> {
     .where(eq(chats.userId, userId))
     .orderBy(asc(messages.createdAt))
 
-  const byId = new Map(chatRows.map((chat) => [chat.id, { ...chat, messages: [] as ChatMessage[] }]))
+  const byId = new Map(
+    chatRows.map((chat) => [chat.id, { ...chat, createdAt: chat.createdAt.getTime(), messages: [] as ChatMessage[] }])
+  )
   for (const { chatId, ...m } of messageRows) {
     byId.get(chatId)?.messages.push({
       id: m.id,

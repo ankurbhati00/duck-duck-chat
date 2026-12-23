@@ -87,6 +87,8 @@ export type ChatMessage = {
 export type Chat = {
   id: string
   title: string
+  /** When it was started, in milliseconds. The sidebar groups chats by it. */
+  createdAt: number
   messages: ChatMessage[]
 }
 
